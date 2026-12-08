@@ -1,42 +1,36 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('judul') - SEC Mojoagung</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    @include('partials.pwa')
-        @stack('head')
-</head>
-<body class="tata-letak">
-    <aside class="sidebar">
-        <div class="identitas">
-            <div class="logo">SEC</div>
-            <strong>SEC Mojoagung</strong>
-        </div>
-        <nav>
-            <a href="{{ route('owner.dashboard') }}"
-               class="{{ request()->routeIs('owner.dashboard') ? 'aktif' : '' }}">Dashboard</a>
-            <a href="{{ route('owner.mentor.index') }}"
-               class="{{ request()->routeIs('owner.mentor.*') ? 'aktif' : '' }}">Data Mentor</a>
-            <a href="{{ route('owner.murid.index') }}"
-               class="{{ request()->routeIs('owner.murid.*') ? 'aktif' : '' }}">Data Murid dan Jadwal</a>
-            <a href="{{ route('owner.honor') }}"
-               class="{{ request()->routeIs('owner.honor*') ? 'aktif' : '' }}">Pengajuan Honor</a>
-        </nav>
-        <form method="POST" action="{{ route('logout') }}" class="keluar">
-            @csrf
-            <button type="submit">Keluar</button>
-        </form>
-    </aside>
+@extends('layouts.aplikasi')
 
-    <main class="konten">
-        @if (session('sukses')) <div class="notif sukses">{{ session('sukses') }}</div> @endif
-        @if (session('gagal'))  <div class="notif gagal">{{ session('gagal') }}</div>  @endif
-        @if (session('pesan'))  <div class="notif gagal">{{ session('pesan') }}</div>  @endif
+@section('peran', auth()->user()->isOwner() ? 'Owner' : 'Admin')
 
-        @yield('isi')
-    </main>
-        @stack('script')
-</body>
-</html>
+@section('menu')
+    <a href="{{ route('owner.dashboard') }}" class="menu-tautan {{ request()->routeIs('owner.dashboard', 'owner.absensi.*') ? 'aktif' : '' }}">
+        <x-ikon nama="beranda" /> Dashboard</a>
+    <a href="{{ route('owner.mentor.index') }}" class="menu-tautan {{ request()->routeIs('owner.mentor.*') ? 'aktif' : '' }}">
+        <x-ikon nama="mentor" /> Data Mentor</a>
+    <a href="{{ route('owner.murid.index') }}" class="menu-tautan {{ request()->routeIs('owner.murid.*') ? 'aktif' : '' }}">
+        <x-ikon nama="murid" /> Data Murid dan Kursus</a>
+    <a href="{{ route('owner.bidang.index') }}" class="menu-tautan {{ request()->routeIs('owner.bidang.*') ? 'aktif' : '' }}">
+        <x-ikon nama="bidang" /> Data Bidang</a>
+    <a href="{{ route('owner.tarif.index') }}" class="menu-tautan {{ request()->routeIs('owner.tarif.*') ? 'aktif' : '' }}">
+        <x-ikon nama="tarif" /> Tarif Honor</a>
+    @php $gantiMenunggu = \App\Models\PengajuanJadwal::where('status', 'Menunggu')->count(); @endphp
+    <a href="{{ route('owner.jadwal.index') }}" class="menu-tautan {{ request()->routeIs('owner.jadwal.index') ? 'aktif' : '' }}">
+        <x-ikon nama="kalender" /> Pengajuan Ganti Jadwal
+        @if ($gantiMenunggu) <span class="jumlah-menu">{{ $gantiMenunggu }}</span> @endif</a>
+    <a href="{{ route('owner.honor') }}" class="menu-tautan {{ request()->routeIs('owner.honor*') ? 'aktif' : '' }}">
+        <x-ikon nama="honor" /> Pengajuan Honor</a>
+    <a href="{{ route('owner.laporan.ringkas') }}" class="menu-tautan {{ request()->routeIs('owner.laporan*') ? 'aktif' : '' }}">
+        <x-ikon nama="laporan" /> Laporan</a>
+    <div class="sub-menu">
+        <a href="{{ route('owner.laporan.ringkas') }}" class="{{ request()->routeIs('owner.laporan.ringkas') ? 'aktif' : '' }}">Laporan Ringkas</a>
+        <a href="{{ route('owner.laporan') }}" class="{{ request()->routeIs('owner.laporan') ? 'aktif' : '' }}">Laporan Detail</a>
+    </div>
+
+    @if (auth()->user()->isOwner())
+        <span class="judul-menu">Khusus owner</span>
+        <a href="{{ route('owner.admin.index') }}" class="menu-tautan {{ request()->routeIs('owner.admin.*') ? 'aktif' : '' }}">
+            <x-ikon nama="admin" /> Kelola Admin</a>
+        <a href="{{ route('owner.aktivitas') }}" class="menu-tautan {{ request()->routeIs('owner.aktivitas') ? 'aktif' : '' }}">
+            <x-ikon nama="aktivitas" /> Riwayat Aktivitas</a>
+    @endif
+@endsection

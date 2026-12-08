@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.pwa')
     @stack('head')
 </head>
 <body class="tata-letak min-h-screen lg:flex">
